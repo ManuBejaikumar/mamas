@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For My Valentine ❤️</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+body{
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  overflow:hidden;
+  background: linear-gradient(135deg,#ff4e50,#ff758c,#ff7eb3);
+  background-size:400% 400%;
+  animation: gradientMove 10s infinite alternate;
+  color:white;
+}
+
+@keyframes gradientMove{
+  0%{background-position:0% 50%;}
+  100%{background-position:100% 50%;}
+}
+
+.container{
+  padding:20px;
+  max-width:400px;
+  position:relative;
+  z-index:2;
+}
+
+input{
+  padding:10px;
+  margin:10px;
+  width:80%;
+  border:none;
+  border-radius:20px;
+}
+
+button{
+  padding:10px 20px;
+  margin:10px;
+  border:none;
+  border-radius:25px;
+  cursor:pointer;
+  transition:0.3s;
+  font-weight:bold;
+}
+
+#yesBtn{
+  background:#ff1744;
+  color:white;
+}
+
+#noBtn{
+  background:black;
+  color:white;
+  position:absolute;
+}
+
+.hidden{
+  display:none;
+}
+
+img{
+  max-width:250px;
+  margin-top:15px;
+  border-radius:15px;
+  box-shadow:0 0 20px pink;
+}
+
+/* Floating hearts */
+.heart{
+  position:absolute;
+  color:pink;
+  font-size:20px;
+  animation: float 6s linear infinite;
+}
+
+@keyframes float{
+  0%{transform:translateY(100vh);}
+  100%{transform:translateY(-10vh);}
+}
+
+/* Confetti burst */
+.confetti{
+  position:absolute;
+  width:8px;
+  height:8px;
+  background:red;
+  animation: explode 2s forwards;
+}
+
+@keyframes explode{
+  to{
+    transform: translate(var(--x), var(--y)) rotate(720deg);
+    opacity:0;
+  }
+}
+
+/* ROSE */
+.rose{
+  position:relative;
+  width:150px;
+  height:150px;
+  margin:auto;
+}
+
+.petal{
+  width:70px;
+  height:100px;
+  background:radial-gradient(circle at 30% 30%,#ff4d6d,#b3003c);
+  border-radius:50%;
+  position:absolute;
+  top:25px;
+  left:40px;
+  transform-origin:bottom center;
+  transition:1s;
+  cursor:pointer;
+}
+
+.petal.drop{
+  transform:translateY(300px) rotate(180deg);
+  opacity:0;
+}
+
+.stem{
+  width:10px;
+  height:120px;
+  background:green;
+  position:absolute;
+  bottom:-100px;
+  left:70px;
+}
+
+</style>
+</head>
+<body>
+
+<audio id="bgMusic" src="this side of paradise.mp3"></audio>
+<audio id="secondMusic" src="https://open.spotify.com/track/0tgVpDi06FyKpA1z0VMD4v?si=02f07369c86f4fa2"></audio>
+
+<div class="container" id="startScreen">
+  <h2>Enter Your Name 💕</h2>
+  <input type="text" id="nameInput" placeholder="Your Name">
+  <input type="text" id="colorInput" placeholder="Favorite Color">
+  <p id="error" style="color:yellow;"></p>
+  <button onclick="validate()">Enter</button>
+</div>
+
+<div class="container hidden" id="welcomeScreen">
+  <h2>Good girl 😌</h2>
+  <img src="just be sure.jpg">
+  <button onclick="nextPage()">Continue</button>
+</div>
+
+<div class="container hidden" id="questionScreen">
+  <h2>Pheebs, will you be my Valentine? ❤️</h2>
+  <button id="yesBtn" onclick="yesClicked()">YES 💘</button>
+  <button id="noBtn" onmouseover="moveNo()">NO</button>
+  <div id="popupArea"></div>
+  <p id="sureText"></p>
+</div>
+
+<div class="container hidden" id="giftScreen">
+  <h2>I knew you would say yes mamas 😏❤️</h2>
+  <img src="yes.jpg">
+  <br><br>
+  <button onclick="openGift()">🎁</button>
+  <p>I wonder what this is...</p>
+</div>
+
+<div class="container hidden" id="roseScreen">
+  <h2>Click the rose 🌹</h2>
+  <div class="rose" id="rose"></div>
+  <p id="finalText"></p>
+</div>
+
+<script>
+let moveCount=0;
+let yesSize=1;
+let petalCount=0;
+
+function validate(){
+  let name=document.getElementById("nameInput").value;
+  let color=document.getElementById("colorInput").value;
+
+  if(!name.includes("My")){
+    document.getElementById("error").innerText=
+    "Invalid... you forgot the my 😉";
+    return;
+  }
+
+  document.body.style.background=
+    `linear-gradient(135deg, ${color}, pink)`;
+
+  document.getElementById("bgMusic").play();
+  document.getElementById("startScreen").classList.add("hidden");
+  document.getElementById("welcomeScreen").classList.remove("hidden");
+}
+
+function nextPage(){
+  document.getElementById("secondMusic").play();
+  document.getElementById("welcomeScreen").classList.add("hidden");
+  document.getElementById("questionScreen").classList.remove("hidden");
+}
+
+function moveNo(){
+  moveCount++;
+  let no=document.getElementById("noBtn");
+
+  // move the no button randomly but with more space
+  no.style.top=(Math.random()*60+10)+"%"; // stays between 10% and 70%
+  no.style.left=(Math.random()*60+10)+"%";
+
+  // yes button grows
+  yesSize+=0.3;
+  document.getElementById("yesBtn").style.transform=`scale(${yesSize})`;
+
+  // popup image
+let popupImages = ["cry 1.jpg", "cry 2.jpg", "cry 3.jpg"]; // your images
+let popup = document.createElement("img");
+popup.src = popupImages[Math.floor(Math.random() * popupImages.length)];
+popup.style.position = "absolute";
+popup.style.top = (10 + Math.random() * 50) + "%"; // random between 10% and 60%
+popup.style.left = (10 + Math.random() * 60) + "%";
+document.getElementById("popupArea").appendChild(popup);
+
+setTimeout(() => {
+    popup.remove();
+}, 2000); // remove popup after 2 seconds
+
+  // text
+  let text=document.getElementById("sureText");
+  if(moveCount==1) text.innerText="Are you sure?";
+  if(moveCount==2) text.innerText="Are you really sure?";
+  if(moveCount==3){
+    text.innerText="Are you really really sure?";
+    no.style.display="none";
+  }
+}
+
+
+function yesClicked(){
+  document.getElementById("questionScreen").classList.add("hidden");
+  document.getElementById("giftScreen").classList.remove("hidden");
+
+  for(let i=0;i<100;i++){
+    let conf=document.createElement("div");
+    conf.classList.add("confetti");
+    conf.style.setProperty('--x', (Math.random()*400-200)+"px");
+    conf.style.setProperty('--y', (Math.random()*400-200)+"px");
+    conf.style.left="50%";
+    conf.style.top="50%";
+    conf.style.backgroundColor=`hsl(${Math.random()*360},100%,50%)`;
+    document.body.appendChild(conf);
+  }
+}
+
+function openGift(){
+  document.getElementById("giftScreen").classList.add("hidden");
+  document.getElementById("roseScreen").classList.remove("hidden");
+
+  let rose=document.getElementById("rose");
+
+  // create petals
+  for(let i=0;i<10;i++){
+  let petal = document.createElement("div");
+  petal.classList.add("petal");
+  petal.style.transform = `rotate(${i*36}deg)`;
+
+  // Create image inside the petal
+let img = document.createElement("img");
+const images = [
+    "mamas.jpeg",
+    "image2.jpeg",
+    "image3.jpeg",
+    "image4.jpeg",
+    "image5.jpeg",
+    "image6.jpeg",
+    "image7.jpeg",
+    "image8.jpeg",
+    "image10.jpeg",
+    "image11.jpeg"
+];
+img.src = images[Math.floor(Math.random() * images.length)]; // Randomly select an image
+img.style.width = "100px";
+img.style.position = "absolute";
+img.style.top = "-120px"; // position above the petal
+img.style.left = "-10px";
+img.style.display = "none"; // hidden initially
+img.style.borderRadius = "10px";
+img.style.boxShadow = "0 0 10px pink";
+
+petal.appendChild(img);
+
+  petal.onclick = function(){
+    img.style.display = "block"; // show image
+    this.classList.add("drop"); // animate petal dropping
+    petalCount++;
+
+    // when last petal drops
+    if(petalCount == 10){
+      let stem = document.querySelector(".stem");
+      if(stem) stem.style.display = "none";
+
+      // show final GIF
+    let finalGif = document.createElement("img");
+    finalGif.src = "gif.gif"; // put your GIF file here
+    finalGif.style.width = "200px";
+    finalGif.style.marginBottom = "10px";
+    finalGif.style.borderRadius = "15px";
+    finalGif.style.boxShadow = "0 0 20px pink";
+    finalGif.style.cursor = "pointer";
+    finalGif.onclick = function() {
+      this.src = this.src.split('?')[0] + '?t=' + new Date().getTime();
+    };
+    document.getElementById("roseScreen").insertBefore(finalGif, document.getElementById("finalText"));
+
+      document.getElementById("finalText").innerText = "I love you mamas ❤️";
+    }
+  };
+
+  rose.appendChild(petal);
+}
+
+  // create stem
+  let stem=document.createElement("div");
+  stem.classList.add("stem");
+  rose.appendChild(stem);
+}
+
+/* floating hearts */
+setInterval(()=>{
+  let heart=document.createElement("div");
+  heart.classList.add("heart");
+  heart.innerHTML="❤️";
+  heart.style.left=Math.random()*100+"%";
+  document.body.appendChild(heart);
+  setTimeout(()=>heart.remove(),6000);
+},800);
+
+</script>
+</body>
+</html>
